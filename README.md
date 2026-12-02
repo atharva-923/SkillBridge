@@ -38,7 +38,6 @@ SkillBridge/
 ├── agents.py            # Agent definitions & LLM provider setup (Groq / Gemini)
 ├── tasks.py             # Sequential task definitions with context chaining
 ├── frontend/            # React + Vite career workspace UI
-├── tests/               # Unit and API test suite
 ├── requirements.txt     # Python dependencies
 ├── .env.example         # Environment variable template
 └── .env                 # Local API keys (git-ignored)
@@ -87,8 +86,3 @@ Then open `http://127.0.0.1:8000` in your browser. (For frontend hot-reload duri
 python main.py
 ```
 Enter your candidate profile details (or press **Enter** for sample defaults) to generate a complete Markdown report at `career_plan_<name>.md`.
-
-### 5. Run Tests
-```bash
-python -m unittest discover -s tests -v
-```
