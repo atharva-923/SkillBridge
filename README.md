@@ -30,11 +30,8 @@ flowchart TD
 ```text
 SkillBridge/
 │
-├── app.py               # Web server & career workspace API endpoints
+├── app.py               # Web server, career plan services & API endpoints
 ├── main.py              # Interactive CLI entry point & CrewAI orchestration
-├── planner_service.py   # Career plan generation, loading & progress tracking
-├── report_parser.py     # Structured Markdown report parser & exporter
-├── insights_service.py  # Natural-language plan search, next-focus & answer review
 ├── agents.py            # Agent definitions & LLM provider setup (Groq / Gemini)
 ├── tasks.py             # Sequential task definitions with context chaining
 ├── frontend/            # React + Vite career workspace UI
