@@ -30,9 +30,15 @@ flowchart TD
 ```text
 SkillBridge/
 │
+├── app.py               # Web workspace server & REST endpoints
 ├── main.py              # Interactive CLI entry point & CrewAI orchestration
+├── planner_service.py   # Career plan generation, loading & progress tracking
+├── report_parser.py     # Structured Markdown report parser & exporter
+├── insights_service.py  # Natural-language plan search, next-focus & answer review
 ├── agents.py            # Agent definitions & LLM provider setup (Groq / Gemini)
 ├── tasks.py             # Sequential task definitions with context chaining
+├── static/              # SkillBridge career workspace UI (HTML, CSS, JS)
+├── tests/               # Unit and API test suite
 ├── requirements.txt     # Python dependencies
 ├── .env.example         # Environment variable template
 └── .env                 # Local API keys (git-ignored)
@@ -40,7 +46,7 @@ SkillBridge/
 
 ---
 
-## 🚀 Quickstart Guide
+## Quickstart Guide
 
 ### 1. Install Dependencies
 ```bash
@@ -50,7 +56,7 @@ pip install -r requirements.txt
 ### 2. Configure Your API Key in `.env`
 Open `.env` and set your preferred provider (`groq` or `gemini`) and corresponding key:
 
-#### Option A: Groq (Recommended for lightning fast execution)
+#### Option A: Groq (Recommended for fast execution)
 Get a free key at [Groq Console](https://console.groq.com/keys):
 ```env
 LLM_PROVIDER=groq
@@ -63,19 +69,28 @@ Get a free key at [Google AI Studio](https://aistudio.google.com/app/apikey):
 ```env
 LLM_PROVIDER=gemini
 GEMINI_API_KEY=AIzaSy_your_actual_key_here
-GEMINI_MODEL=gemini/gemini-1.5-flash
+GEMINI_MODEL=gemini/gemini-2.0-flash
 ```
 
-### 3. Run the Career Mentor
+### 3. Run the SkillBridge Web Workspace
+```bash
+python app.py
+```
+Then open `http://127.0.0.1:8000` in your browser to:
+- Inspect your skill strengths, critical gaps, readiness level, and priority focus areas
+- Search and explore any part of your plan using natural-language queries
+- Track completed roadmap topics, milestones, and 30-day checklist weeks
+- Analyze tailored next steps as your progress updates
+- Practice interview answers with structured technical feedback
+- Build and export new personalized career plans
+
+### 4. Or Run the CLI Pipeline
 ```bash
 python main.py
 ```
+Enter your candidate profile details (or press **Enter** for sample defaults) to generate a complete Markdown report at `career_plan_<name>.md`.
 
-### 4. Provide Candidate Profile
-Enter your details interactively, or hit **Enter** on each question to use the ready-made defaults:
-- **Name:** Your name
-- **Education:** Your degree or background (e.g., *B.Tech in Computer Science*)
-- **Current Skills:** Your existing stack (e.g., *Python, SQL, Git, Basic Machine Learning*)
-- **Interested Domain:** Your target role (e.g., *Agentic AI & Generative AI Engineer*)
-
-The Crew will execute sequentially, print live thoughts, and export a complete markdown report to `career_plan_<name>.md`.
+### 5. Run Tests
+```bash
+python -m unittest discover -s tests -v
+```

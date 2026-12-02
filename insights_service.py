@@ -66,74 +66,90 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
     )
 
 
+def _call_groq(system_prompt: str, user_prompt: str) -> str:
+    api_key = os.getenv("GROQ_API_KEY", "").strip()
+    if not api_key or "your_" in api_key:
+        raise InsightsUnavailableError(
+            "Career insights are not configured yet. Please add your service key in the environment settings."
+        )
+    model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+    if model.startswith("groq/"):
+        model = model[len("groq/") :]
+
+    from openai import OpenAI
+
+    client = OpenAI(
+        api_key=api_key,
+        base_url="https://api.groq.com/openai/v1",
+        timeout=30.0,
+    )
+    response = client.chat.completions.create(
+        model=model,
+        temperature=0.2,
+        max_tokens=1200,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+    )
+    return (response.choices[0].message.content or "").strip()
+
+
+def _call_gemini(system_prompt: str, user_prompt: str) -> str:
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key or "your_" in api_key:
+        raise InsightsUnavailableError(
+            "Career insights are not configured yet. Please add your service key in the environment settings."
+        )
+    model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip()
+    model = model.replace("gemini/", "")
+
+    from google import genai
+    from google.genai import types
+
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model=model,
+        contents=user_prompt,
+        config=types.GenerateContentConfig(
+            system_instruction=system_prompt,
+            temperature=0.2,
+            max_output_tokens=1200,
+        ),
+    )
+    return (response.text or "").strip()
+
+
 def default_completer(system_prompt: str, user_prompt: str) -> str:
-    """Executes a direct completion using the configured provider in .env."""
+    """Executes a direct completion using .env settings, falling back if an alternate key exists."""
     load_dotenv(override=True)
     provider = os.getenv("LLM_PROVIDER", "groq").lower().strip()
-
-    try:
-        if provider == "groq":
-            api_key = os.getenv("GROQ_API_KEY", "").strip()
-            if not api_key or "your_" in api_key:
-                raise InsightsUnavailableError(
-                    "Career insights are not configured yet. Please add your service key in the environment settings."
-                )
-            model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
-            if model.startswith("groq/"):
-                model = model[len("groq/") :]
-
-            from openai import OpenAI
-
-            client = OpenAI(
-                api_key=api_key,
-                base_url="https://api.groq.com/openai/v1",
-                timeout=30.0,
-            )
-            response = client.chat.completions.create(
-                model=model,
-                temperature=0.2,
-                max_tokens=1200,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-            )
-            content = response.choices[0].message.content or ""
-            return content.strip()
-
-        if provider == "gemini":
-            api_key = os.getenv("GEMINI_API_KEY", "").strip()
-            if not api_key or "your_" in api_key:
-                raise InsightsUnavailableError(
-                    "Career insights are not configured yet. Please add your service key in the environment settings."
-                )
-            model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip()
-            model = model.replace("gemini/", "")
-
-            from google import genai
-            from google.genai import types
-
-            client = genai.Client(api_key=api_key)
-            response = client.models.generate_content(
-                model=model,
-                contents=user_prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=system_prompt,
-                    temperature=0.2,
-                    max_output_tokens=1200,
-                ),
-            )
-            return (response.text or "").strip()
-
+    if provider not in {"groq", "gemini"}:
         raise InsightsUnavailableError(
             "Career insights are temporarily unavailable. Please check your configuration."
         )
-    except InsightsUnavailableError:
-        raise
-    except Exception as exc:
-        raise InsightsUnavailableError(
-            "We couldn't generate insights right now. Please try again in a moment."
-        ) from exc
+
+    order = [provider, "gemini" if provider == "groq" else "groq"]
+    runners = {"groq": _call_groq, "gemini": _call_gemini}
+
+    last_exc: Exception | None = None
+    for idx, candidate in enumerate(order):
+        key_name = "GROQ_API_KEY" if candidate == "groq" else "GEMINI_API_KEY"
+        key_val = os.getenv(key_name, "").strip()
+        if idx > 0 and (not key_val or "your_" in key_val):
+            continue
+        try:
+            return runners[candidate](system_prompt, user_prompt)
+        except InsightsUnavailableError as exc:
+            last_exc = exc
+        except Exception as exc:
+            last_exc = exc
+
+    if isinstance(last_exc, InsightsUnavailableError):
+        raise last_exc
+    raise InsightsUnavailableError(
+        "We couldn't generate insights right now. Please try again in a moment."
+    ) from last_exc
 
 
 def _build_plan_digest(plan: dict[str, Any]) -> str:

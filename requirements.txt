@@ -1,2 +1,7 @@
 crewai
 python-dotenv
+starlette
+uvicorn
+openai
+google-genai
+httpx

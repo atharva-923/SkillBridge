@@ -1,9 +1,12 @@
 import json
+import os
 import unittest
+from unittest.mock import patch
 
 from insights_service import (
     InsightsUnavailableError,
     InsightsValidationError,
+    default_completer,
     evaluate_practice_answer,
     explore_plan,
     recommend_next_focus,
@@ -105,6 +108,25 @@ class TestInsightsService(unittest.TestCase):
         self.assertEqual(res["verdict"], "Strong")
         self.assertEqual(len(res["strengths"]), 1)
         self.assertEqual(len(res["missing_points"]), 1)
+
+    def test_default_completer_falls_back_to_alternate_provider(self):
+        with (
+            patch("insights_service.load_dotenv"),
+            patch.dict(
+                os.environ,
+                {
+                    "LLM_PROVIDER": "groq",
+                    "GROQ_API_KEY": "gsk_test_expired",
+                    "GEMINI_API_KEY": "AIza_test_valid",
+                },
+                clear=False,
+            ),
+            patch("insights_service._call_groq", side_effect=RuntimeError("401 expired")),
+            patch("insights_service._call_gemini", return_value="OK") as mock_gemini,
+        ):
+            out = default_completer("sys", "usr")
+            self.assertEqual(out, "OK")
+            mock_gemini.assert_called_once_with("sys", "usr")
 
 
 if __name__ == "__main__":
