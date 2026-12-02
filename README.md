@@ -30,14 +30,14 @@ flowchart TD
 ```text
 SkillBridge/
 │
-├── app.py               # Web workspace server & REST endpoints
+├── app.py               # Web server & career workspace API endpoints
 ├── main.py              # Interactive CLI entry point & CrewAI orchestration
 ├── planner_service.py   # Career plan generation, loading & progress tracking
 ├── report_parser.py     # Structured Markdown report parser & exporter
 ├── insights_service.py  # Natural-language plan search, next-focus & answer review
 ├── agents.py            # Agent definitions & LLM provider setup (Groq / Gemini)
 ├── tasks.py             # Sequential task definitions with context chaining
-├── static/              # SkillBridge career workspace UI (HTML, CSS, JS)
+├── frontend/            # React + Vite career workspace UI
 ├── tests/               # Unit and API test suite
 ├── requirements.txt     # Python dependencies
 ├── .env.example         # Environment variable template
@@ -51,6 +51,10 @@ SkillBridge/
 ### 1. Install Dependencies
 ```bash
 pip install -r requirements.txt
+cd frontend
+npm install
+npm run build
+cd ..
 ```
 
 ### 2. Configure Your API Key in `.env`
@@ -72,17 +76,11 @@ GEMINI_API_KEY=AIzaSy_your_actual_key_here
 GEMINI_MODEL=gemini/gemini-2.0-flash
 ```
 
-### 3. Run the SkillBridge Web Workspace
+### 3. Run the SkillBridge Web Workspace (React + Backend)
 ```bash
 python app.py
 ```
-Then open `http://127.0.0.1:8000` in your browser to:
-- Inspect your skill strengths, critical gaps, readiness level, and priority focus areas
-- Search and explore any part of your plan using natural-language queries
-- Track completed roadmap topics, milestones, and 30-day checklist weeks
-- Analyze tailored next steps as your progress updates
-- Practice interview answers with structured technical feedback
-- Build and export new personalized career plans
+Then open `http://127.0.0.1:8000` in your browser. (For frontend hot-reload during development, run `npm run dev` inside `frontend/` alongside `python app.py` and open `http://127.0.0.1:5173`.)
 
 ### 4. Or Run the CLI Pipeline
 ```bash
