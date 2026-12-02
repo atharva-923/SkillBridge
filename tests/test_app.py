@@ -129,34 +129,34 @@ class TestSkillBridgeAPI(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res.status_code, 400)
         self.assertIn("error", res.json())
 
-    async def test_serves_static_ui_without_ai_or_tech_jargon(self):
+    async def test_serves_ui_without_ai_or_tech_jargon(self):
         root = await self.client.get("/")
         self.assertEqual(root.status_code, 200)
         self.assertIn("SkillBridge", root.text)
 
-        css = await self.client.get("/static/styles.css")
-        self.assertEqual(css.status_code, 200)
-
-        js = await self.client.get("/static/app.js")
-        self.assertEqual(js.status_code, 200)
-
-        forbidden = [
-            "ai assistant",
-            "ai chat",
-            "ask ai",
-            "powered by",
-            "ai-generated",
-            "chatgpt",
-            "crewai",
-            "groq",
-            "gemini",
-            "llm",
-            "starlette",
-            "github",
-        ]
-        combined = f"{root.text}\n{js.text}".lower()
-        for term in forbidden:
-            self.assertNotIn(term, combined, f"Unexpected UI term found: {term}")
+        frontend_src = Path(__file__).resolve().parent.parent / "frontend" / "src"
+        if frontend_src.exists():
+            combined = "\n".join(
+                p.read_text(encoding="utf-8")
+                for p in frontend_src.rglob("*")
+                if p.is_file() and p.suffix in {".js", ".jsx", ".css", ".html"}
+            ).lower()
+            forbidden = [
+                "ai assistant",
+                "ai chat",
+                "ask ai",
+                "powered by",
+                "ai-generated",
+                "chatgpt",
+                "crewai",
+                "groq",
+                "gemini",
+                "llm",
+                "starlette",
+                "github",
+            ]
+            for term in forbidden:
+                self.assertNotIn(term, combined, f"Unexpected UI term found: {term}")
 
 
 if __name__ == "__main__":

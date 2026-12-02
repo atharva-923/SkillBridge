@@ -35,7 +35,7 @@ from planner_service import (
 )
 
 
-STATIC_DIR = Path(__file__).resolve().parent / "static"
+FRONTEND_DIST = Path(__file__).resolve().parent / "frontend" / "dist"
 
 
 async def _read_json_body(request: Request) -> dict[str, Any]:
@@ -54,13 +54,15 @@ def create_app(
 ) -> Starlette:
     """Creates and configures the SkillBridge Starlette application."""
     job_manager = PlanJobManager(base_dir=base_dir)
-    STATIC_DIR.mkdir(parents=True, exist_ok=True)
 
     async def index(_request: Request) -> Response:
-        index_path = STATIC_DIR / "index.html"
+        index_path = FRONTEND_DIST / "index.html"
         if index_path.exists():
             return FileResponse(index_path)
-        return Response("SkillBridge workspace is starting.", media_type="text/plain")
+        return Response(
+            "SkillBridge workspace UI has not been built yet.",
+            media_type="text/plain",
+        )
 
     async def get_plans(_request: Request) -> JSONResponse:
         plans = list_saved_plans(base_dir=base_dir)
@@ -212,8 +214,11 @@ def create_app(
         Route("/api/plans/{slug}/focus", post_focus, methods=["POST"]),
         Route("/api/plans/{slug}/evaluate-answer", post_evaluate_answer, methods=["POST"]),
         Route("/api/jobs/{job_id}", get_job_status, methods=["GET"]),
-        Mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static"),
     ]
+
+    assets_dir = FRONTEND_DIST / "assets"
+    if assets_dir.exists():
+        routes.append(Mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets"))
 
     return Starlette(debug=False, routes=routes)
 
