@@ -151,7 +151,9 @@ def _split_top_sections(body: str) -> dict[str, str]:
     for idx, m in enumerate(matches):
         start = m.end()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(body)
-        sections[m.group(1)] = body[start:end].strip()
+        chunk = body[start:end].strip()
+        chunk = re.sub(r"(?:\n---\s*)+$", "", chunk).strip()
+        sections[m.group(1)] = chunk
     return sections
 
 
@@ -574,6 +576,21 @@ def load_plan(slug: str, base_dir: Path = BASE_DIR) -> dict[str, Any] | None:
     parsed["progress"] = get_plan_progress(safe_slug, base_dir)
     parsed["markdown"] = sanitize_markdown_for_export(raw_md)
     return parsed
+
+
+def delete_plan(slug: str, base_dir: Path = BASE_DIR) -> bool:
+    safe_slug = re.sub(r"[^a-zA-Z0-9_-]", "", slug)
+    if not safe_slug:
+        return False
+    md_path = base_dir / f"career_plan_{safe_slug}.md"
+    if not md_path.exists():
+        return False
+    md_path.unlink()
+    all_progress = _read_all_progress(base_dir)
+    if safe_slug in all_progress:
+        del all_progress[safe_slug]
+        _write_all_progress(base_dir, all_progress)
+    return True
 
 
 def run_career_pipeline(
@@ -1173,6 +1190,12 @@ def create_app(
             return JSONResponse({"error": "We couldn't find that career plan."}, status_code=404)
         return JSONResponse({"plan": plan})
 
+    async def remove_plan(request: Request) -> JSONResponse:
+        deleted = delete_plan(request.path_params["slug"], base_dir=base_dir)
+        if not deleted:
+            return JSONResponse({"error": "We couldn't find that career plan."}, status_code=404)
+        return JSONResponse({"deleted": True})
+
     async def export_plan(request: Request) -> Response:
         plan = load_plan(request.path_params["slug"], base_dir=base_dir)
         if not plan:
@@ -1276,6 +1299,7 @@ def create_app(
         Route("/api/plans", get_plans, methods=["GET"]),
         Route("/api/plans/generate", generate_plan, methods=["POST"]),
         Route("/api/plans/{slug}", get_plan_detail, methods=["GET"]),
+        Route("/api/plans/{slug}", remove_plan, methods=["DELETE"]),
         Route("/api/plans/{slug}/export", export_plan, methods=["GET"]),
         Route("/api/plans/{slug}/progress", put_plan_progress, methods=["PUT"]),
         Route("/api/plans/{slug}/explore", post_explore, methods=["POST"]),

@@ -23,6 +23,12 @@ export function fetchPlan(slug) {
   return requestJson(`/api/plans/${encodeURIComponent(slug)}`);
 }
 
+export function deletePlan(slug) {
+  return requestJson(`/api/plans/${encodeURIComponent(slug)}`, {
+    method: "DELETE",
+  });
+}
+
 export function updatePlanProgress(slug, progress) {
   return requestJson(`/api/plans/${encodeURIComponent(slug)}/progress`, {
     method: "PUT",

@@ -113,7 +113,7 @@ export default function NewPlanModal({ open, onClose, onCreated }) {
               maxLength={120}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Atharva Patil"
+              placeholder="Enter your full name"
             />
           </div>
 
@@ -126,7 +126,7 @@ export default function NewPlanModal({ open, onClose, onCreated }) {
               maxLength={200}
               value={education}
               onChange={(e) => setEducation(e.target.value)}
-              placeholder="e.g. B.Tech in Computer Science"
+              placeholder="Enter your degree or background"
             />
           </div>
 
@@ -139,7 +139,7 @@ export default function NewPlanModal({ open, onClose, onCreated }) {
               maxLength={800}
               value={currentSkills}
               onChange={(e) => setCurrentSkills(e.target.value)}
-              placeholder="e.g. Python, SQL, Git, HTML, CSS"
+              placeholder="List your current skills"
             />
           </div>
 
@@ -152,7 +152,7 @@ export default function NewPlanModal({ open, onClose, onCreated }) {
               maxLength={200}
               value={targetDomain}
               onChange={(e) => setTargetDomain(e.target.value)}
-              placeholder="e.g. Full Stack Developer"
+              placeholder="Enter your target role"
             />
           </div>
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchPlan, fetchPlans, updatePlanProgress } from "./api.js";
+import { deletePlan, fetchPlan, fetchPlans, updatePlanProgress } from "./api.js";
 import InterviewTab from "./components/InterviewTab.jsx";
 import NewPlanModal from "./components/NewPlanModal.jsx";
 import OverviewTab from "./components/OverviewTab.jsx";
@@ -90,6 +90,18 @@ export default function App() {
     }
   }
 
+  async function handleDeleteCurrentPlan() {
+    if (!currentPlan) return;
+    setAlertMessage("");
+    try {
+      await deletePlan(currentPlan.slug);
+      setActiveTab("overview");
+      await refreshPlans();
+    } catch (err) {
+      setAlertMessage(err.message);
+    }
+  }
+
   const progressStats = useMemo(() => {
     if (!currentPlan) {
       return {
@@ -169,12 +181,21 @@ export default function App() {
             )}
 
             {currentPlan && (
-              <a
-                className="btn btn-secondary"
-                href={`/api/plans/${encodeURIComponent(currentPlan.slug)}/export`}
-              >
-                Export Plan
-              </a>
+              <>
+                <a
+                  className="btn btn-secondary"
+                  href={`/api/plans/${encodeURIComponent(currentPlan.slug)}/export`}
+                >
+                  Export Plan
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={handleDeleteCurrentPlan}
+                >
+                  Remove Plan
+                </button>
+              </>
             )}
 
             <button

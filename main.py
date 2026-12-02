@@ -72,35 +72,26 @@ def validate_environment():
         sys.exit(1)
 
 
+def _prompt_required(label: str) -> str:
+    """Prompts until a non-empty value is provided."""
+    while True:
+        value = input(label).strip()
+        if value:
+            return value
+        print("  Please enter a value to continue.")
+
+
 def get_user_inputs():
-    """Collects candidate details interactively with smart defaults."""
+    """Collects candidate details interactively."""
     print("\n" + "=" * 70)
-    print("       AI CAREER MENTOR - MULTI-AGENT SKILL ANALYSER")
+    print("       SKILLBRIDGE - CAREER PROGRESSION PLANNER")
     print("=" * 70)
-    print("Please provide the candidate profile details below.")
-    print("(Press [Enter] without typing to use default sample values)\n")
+    print("Please provide the candidate profile details below.\n")
 
-    name = input("1. Enter Candidate Name [Default: Atharva]: ").strip()
-    if not name:
-        name = "Atharva"
-
-    education = input(
-        "2. Enter Education/Degree [Default: B.Tech in Computer Science]: "
-    ).strip()
-    if not education:
-        education = "B.Tech in Computer Science"
-
-    current_skills = input(
-        "3. Enter Current Skills [Default: Python, Basic SQL, Git, Intro Machine Learning]: "
-    ).strip()
-    if not current_skills:
-        current_skills = "Python, Basic SQL, Git, Intro Machine Learning"
-
-    target_domain = input(
-        "4. Enter Interested Domain/Role [Default: Agentic AI & Generative AI Engineer]: "
-    ).strip()
-    if not target_domain:
-        target_domain = "Agentic AI & Generative AI Engineer"
+    name = _prompt_required("1. Enter Candidate Name: ")
+    education = _prompt_required("2. Enter Education/Degree: ")
+    current_skills = _prompt_required("3. Enter Current Skills (comma-separated): ")
+    target_domain = _prompt_required("4. Enter Interested Domain/Role: ")
 
     print("\n" + "-" * 70)
     print("Candidate Profile Summary:")
